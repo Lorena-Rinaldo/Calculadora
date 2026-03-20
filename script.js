@@ -1,33 +1,80 @@
-let n1 = document.getElementById('numero1')
-let n2 = document.getElementById('numero2')
-let res = document.getElementById('resultado')
-let historico = document.getElementById('historico')
+// ----------------
+// Selecionar os elementos da página
+// ----------------
+const n1 = document.getElementById('numero1')
+const n2 = document.getElementById('numero2')
+const res = document.getElementById('resultado')
+const historico = document.getElementById('historico')
 
-function adicionarAoHistorico(operacao, resultado) {
-    // O método trim remove espaços em branco do início e do final de uma string
-    if (historico.innerHTML.trim() === "Nenhum cálculo realizado.") {
-        historico.innerHTML = "";
+let historicoOperacoes = JSON.parse(localStorage.getItem('historicoOperacoes')) || [];
+
+// ----------------
+// Função para atualizar a tela do histórico
+// ----------------
+function atualizarTela() {
+    historico.innerHTML = "";
+
+    if (historicoOperacoes.length === 0) {
+        historico.innerHTML = "Nenhum cálculo realizado.";
+        return;
     }
 
-    // innerHTML é uma propriedade do JS usada para ler ou alterar o conteúdo HTML dentro de um elemento específico no DOM
-    historico.innerHTML += `${operacao} = ${resultado} <br>`;
+    historicoOperacoes.forEach((item) => {
+        const li = document.createElement('li');
+        li.textContent = item;
+        historico.appendChild(li);
+    });
 }
 
+atualizarTela();
+
+// ----------------
+// Função para savar no localStorage
+// ----------------
+function salvarHistorico() {
+    localStorage.setItem('historicoOperacoes', JSON.stringify(historicoOperacoes));
+}
+
+// ----------------
+// Função para adicionar uma operação ao histórico
+// ----------------
+function adicionarAoHistorico(operacao, resultado) {
+    const novoCalculo = `${operacao} = ${resultado}`;
+    historicoOperacoes.push(novoCalculo);
+
+    salvarHistorico();
+
+    atualizarTela();
+}
+
+
+// ----------------
+// Funções para somar os números
+// ---------------- 
 function somar() {
     res.value = Number(n1.value) + Number(n2.value);
     adicionarAoHistorico(`${n1.value} + ${n2.value}`, res.value);
 }
 
+// -----------------
+// Função para subtrair os números
+// -----------------
 function subtrair() {
     res.value = Number(n1.value) - Number(n2.value)
     adicionarAoHistorico(`${n1.value} - ${n2.value}`, res.value);
 }
 
+// -----------------
+// Função para multiplicar os números
+// -----------------
 function multiplicar() {
     res.value = Number(n1.value) * Number(n2.value)
     adicionarAoHistorico(`${n1.value} x ${n2.value}`, res.value);
 }
 
+// -----------------
+// Função para dividir os números
+// -----------------
 function dividir() {
     if (Number(n2.value) != 0) {
         res.value = Number(n1.value) / Number(n2.value)
@@ -37,11 +84,17 @@ function dividir() {
     }
 }
 
+// -----------------
+// Função para calcular a potência
+// -----------------
 function potencia() {
     res.value = Math.pow(Number(n1.value), Number(n2.value));
     adicionarAoHistorico(`${n1.value} ^ ${n2.value}`, res.value);
 }
 
+// -----------------
+// Função para calcular a raiz quadrada
+// -----------------
 function raizQuadrada() {
     if (Number(n1.value) >= 0) {
         // O Math.sqrt calcula e retorna a raiz quadrada
@@ -53,9 +106,14 @@ function raizQuadrada() {
     }
 }
 
-function limpar() {
-    n1.value = ''
-    n2.value = ''
-    res.value = ''
-    historico.innerHTML = ''
+// -----------------
+// Função para limpar os campos e o histórico
+// -----------------
+function limparHistorico() {
+    n1.value = "";
+    n2.value = "";
+    res.value = "";
+    historicoOperacoes = [];
+    localStorage.removeItem('historicoOperacoes');
+    atualizarTela();
 }
